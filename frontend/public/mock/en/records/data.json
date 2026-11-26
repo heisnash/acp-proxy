@@ -1,0 +1,244 @@
+{
+  "data": [
+    {
+      "id": "rec_1a04",
+      "name": "Checkout API",
+      "owner": "Nash Li",
+      "region": "us-west-2",
+      "tier": "Enterprise",
+      "status": "active",
+      "requests": 128400,
+      "latencyMs": 62
+    },
+    {
+      "id": "rec_1b17",
+      "name": "Search Indexer",
+      "owner": "Mei Chen",
+      "region": "us-east-1",
+      "tier": "Enterprise",
+      "status": "active",
+      "requests": 96210,
+      "latencyMs": 88
+    },
+    {
+      "id": "rec_1c2a",
+      "name": "Invoice Renderer",
+      "owner": "Alex Turner",
+      "region": "eu-central-1",
+      "tier": "Pro",
+      "status": "active",
+      "requests": 41880,
+      "latencyMs": 104
+    },
+    {
+      "id": "rec_1d3d",
+      "name": "Webhook Fanout",
+      "owner": "Sam Okafor",
+      "region": "us-west-2",
+      "tier": "Pro",
+      "status": "active",
+      "requests": 38402,
+      "latencyMs": 119
+    },
+    {
+      "id": "rec_1e50",
+      "name": "Image Resizer",
+      "owner": "Rina Patel",
+      "region": "ap-southeast-1",
+      "tier": "Pro",
+      "status": "paused",
+      "requests": 22940,
+      "latencyMs": 143
+    },
+    {
+      "id": "rec_1f63",
+      "name": "Audit Shipper",
+      "owner": "Tom Vogel",
+      "region": "us-east-1",
+      "tier": "Enterprise",
+      "status": "active",
+      "requests": 74120,
+      "latencyMs": 71
+    },
+    {
+      "id": "rec_2076",
+      "name": "Email Digest",
+      "owner": "Mei Chen",
+      "region": "eu-central-1",
+      "tier": "Free",
+      "status": "active",
+      "requests": 3180,
+      "latencyMs": 286
+    },
+    {
+      "id": "rec_2189",
+      "name": "CSV Exporter",
+      "owner": "Nash Li",
+      "region": "us-west-2",
+      "tier": "Free",
+      "status": "failed",
+      "requests": 1940,
+      "latencyMs": 402
+    },
+    {
+      "id": "rec_229c",
+      "name": "Session Reaper",
+      "owner": "Alex Turner",
+      "region": "us-east-1",
+      "tier": "Pro",
+      "status": "active",
+      "requests": 29650,
+      "latencyMs": 96
+    },
+    {
+      "id": "rec_23af",
+      "name": "Usage Rollup",
+      "owner": "Sam Okafor",
+      "region": "us-west-2",
+      "tier": "Enterprise",
+      "status": "active",
+      "requests": 112030,
+      "latencyMs": 58
+    },
+    {
+      "id": "rec_24c2",
+      "name": "PDF Signer",
+      "owner": "Rina Patel",
+      "region": "eu-central-1",
+      "tier": "Pro",
+      "status": "paused",
+      "requests": 18770,
+      "latencyMs": 168
+    },
+    {
+      "id": "rec_25d5",
+      "name": "Push Dispatcher",
+      "owner": "Tom Vogel",
+      "region": "ap-southeast-1",
+      "tier": "Pro",
+      "status": "active",
+      "requests": 33410,
+      "latencyMs": 127
+    },
+    {
+      "id": "rec_26e8",
+      "name": "Fraud Scorer",
+      "owner": "Nash Li",
+      "region": "us-east-1",
+      "tier": "Enterprise",
+      "status": "active",
+      "requests": 88960,
+      "latencyMs": 79
+    },
+    {
+      "id": "rec_27fb",
+      "name": "Sitemap Builder",
+      "owner": "Mei Chen",
+      "region": "us-west-2",
+      "tier": "Free",
+      "status": "archived",
+      "requests": 620,
+      "latencyMs": 318
+    },
+    {
+      "id": "rec_290e",
+      "name": "Log Compactor",
+      "owner": "Alex Turner",
+      "region": "ap-southeast-1",
+      "tier": "Pro",
+      "status": "failed",
+      "requests": 15240,
+      "latencyMs": 221
+    },
+    {
+      "id": "rec_2a21",
+      "name": "Thumbnail Cache",
+      "owner": "Sam Okafor",
+      "region": "eu-central-1",
+      "tier": "Free",
+      "status": "active",
+      "requests": 4710,
+      "latencyMs": 254
+    },
+    {
+      "id": "rec_2b34",
+      "name": "Retry Queue",
+      "owner": "Rina Patel",
+      "region": "us-east-1",
+      "tier": "Enterprise",
+      "status": "active",
+      "requests": 101500,
+      "latencyMs": 66
+    },
+    {
+      "id": "rec_2c47",
+      "name": "Sandbox Cleaner",
+      "owner": "Tom Vogel",
+      "region": "us-west-2",
+      "tier": "Free",
+      "status": "archived",
+      "requests": 340,
+      "latencyMs": 297
+    },
+    {
+      "id": "rec_2d5a",
+      "name": "Metrics Scraper",
+      "owner": "Nash Li",
+      "region": "ap-southeast-1",
+      "tier": "Pro",
+      "status": "active",
+      "requests": 26180,
+      "latencyMs": 111
+    },
+    {
+      "id": "rec_2e6d",
+      "name": "Token Rotator",
+      "owner": "Mei Chen",
+      "region": "us-east-1",
+      "tier": "Enterprise",
+      "status": "paused",
+      "requests": 69040,
+      "latencyMs": 84
+    },
+    {
+      "id": "rec_2f80",
+      "name": "Backup Verifier",
+      "owner": "Alex Turner",
+      "region": "eu-central-1",
+      "tier": "Pro",
+      "status": "active",
+      "requests": 21390,
+      "latencyMs": 132
+    },
+    {
+      "id": "rec_3093",
+      "name": "Locale Sync",
+      "owner": "Sam Okafor",
+      "region": "us-west-2",
+      "tier": "Free",
+      "status": "failed",
+      "requests": 2260,
+      "latencyMs": 371
+    },
+    {
+      "id": "rec_31a6",
+      "name": "Report Mailer",
+      "owner": "Rina Patel",
+      "region": "us-east-1",
+      "tier": "Pro",
+      "status": "archived",
+      "requests": 9820,
+      "latencyMs": 189
+    },
+    {
+      "id": "rec_32b9",
+      "name": "Schema Migrator",
+      "owner": "Tom Vogel",
+      "region": "eu-central-1",
+      "tier": "Enterprise",
+      "status": "active",
+      "requests": 57700,
+      "latencyMs": 92
+    }
+  ]
+}

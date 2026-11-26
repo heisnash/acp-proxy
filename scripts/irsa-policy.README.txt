@@ -1,0 +1,1 @@
+Note: the password-reset (identitystore SWBUPService.UpdatePassword, signed as service 'userpool') and MFA toggle (sso SWBService.UpdateSsoConfiguration) use the Identity Center console control-plane. Grant these via a broad identitystore:* / sso:* if the scoped actions above are insufficient for your account.

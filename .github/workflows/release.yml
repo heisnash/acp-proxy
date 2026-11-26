@@ -1,0 +1,122 @@
+# Build, test and publish the public image and Helm chart.
+#
+#   pull request  -> secret scan, go test/vet, image build (not pushed)
+#   push to main  -> + push ghcr.io/<owner>/acp-proxy:main and :sha-<short>
+#   tag vX.Y.Z    -> + push :X.Y.Z and :latest, and the chart
+#                    oci://ghcr.io/<owner>/charts/acp-proxy --version X.Y.Z
+#                    (the tag must equal charts/Chart.yaml version/appVersion)
+#
+# The image is linux/arm64 only (kiro-cli is pinned in backend/Dockerfile), built
+# natively on a GitHub arm64 runner. GITHUB_TOKEN publishes the packages; the
+# first publish creates them PRIVATE - set each package to Public once in its
+# GitHub package settings.
+name: release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/acp-proxy
+  CHART_REPO: oci://ghcr.io/${{ github.repository_owner }}/charts
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret scan (tracked files, image config, chart)
+        run: scripts/check-no-secrets.sh
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: go vet / go test
+        working-directory: backend
+        run: go vet ./... && go test ./...
+      - uses: azure/setup-helm@v4
+      - name: helm lint
+        run: helm lint charts
+
+  image:
+    needs: test
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tag matches the chart version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          grep -qx "version: $v" charts/Chart.yaml
+          grep -qx "appVersion: \"$v\"" charts/Chart.yaml
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=ref,event=pr
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+            type=raw,value=main,enable=${{ github.ref == 'refs/heads/main' }}
+            type=sha,prefix=sha-,enable=${{ github.ref == 'refs/heads/main' }}
+          labels: |
+            org.opencontainers.image.title=acp-proxy
+            org.opencontainers.image.description=Anthropic Messages API-compatible proxy over a pool of kiro-cli ACP accounts
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          platforms: linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          load: ${{ github.event_name == 'pull_request' }}
+      - name: Image carries no credentials
+        run: |
+          ref="$(echo '${{ steps.meta.outputs.tags }}' | head -n1)"
+          docker pull "$ref" 2>/dev/null || true
+          if docker image inspect "$ref" >/dev/null 2>&1; then
+            cid=$(docker create "$ref")
+            docker cp "$cid:/app/configs/config.yaml" /tmp/config.yaml; docker rm "$cid" >/dev/null
+            if grep -vE '^\s*#' /tmp/config.yaml | grep -qE '(postgres|rediss?|oidc)://[^$"<]*:[^@"<]+@'; then
+              echo "credentials in /app/configs/config.yaml" >&2; exit 1
+            fi
+            echo "image config clean"
+          fi
+
+  chart:
+    needs: image
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Package and push the chart
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+          helm package charts -d /tmp/chart
+          helm push /tmp/chart/acp-proxy-*.tgz "$CHART_REPO"

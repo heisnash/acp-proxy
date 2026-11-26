@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "id": "requests",
+      "label": "Requests",
+      "icon": "send",
+      "used": 812400,
+      "limit": 1000000,
+      "unit": "per day"
+    },
+    {
+      "id": "storage",
+      "label": "Storage",
+      "icon": "database",
+      "used": 486,
+      "limit": 512,
+      "unit": "GB"
+    },
+    {
+      "id": "seats",
+      "label": "Seats",
+      "icon": "group",
+      "used": 17,
+      "limit": 25,
+      "unit": "assigned"
+    },
+    {
+      "id": "exports",
+      "label": "Exports",
+      "icon": "download",
+      "used": 12,
+      "limit": 50,
+      "unit": "per day"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+# acp-proxy configuration. String values may reference ${ENV_VARS}.
+server:
+  addr: ":8080"
+  # Public base URL (used to build the OIDC redirect). Local default; the chart
+  # sets this to https://<host> in the deployed ConfigMap.
+  publicURL: "http://localhost:8080"
+  # Mount the whole app (console + /auth + /admin/api + /v1) under a path prefix,
+  # e.g. "/acp-proxy" -> http://localhost:8080/acp-proxy/. Empty = the domain root.
+  # Prefixed and already-stripped (gateway URLRewrite) requests both work.
+  rootPath: ""
+  # Public API base URL shown in the console when the API has its own host
+  # (e.g. https://<global-accelerator-dns>/acp-proxy). Empty = the console origin.
+  apiURL: ""
+
+dataDir: "./data"
+
+# External dependencies (common-go convention: name -> DSN). Optional: if "db" is
+# unset or unreachable the proxy still serves, with in-memory request logs and
+# session affinity. The database is created on first connect if missing, and
+# the schema is migrated at startup.
+#
+# auth: OIDC provider for admin-console login, built by common-go's
+# dependencies/oidc. Form: oidc://<clientID>:<secret>@<issuer>?scope=...&groups=...
+# No client secret — a public client using PKCE, driven server-side (BFF). The
+# admin token below remains a fallback for scripts/CI. groups=labs admin gates
+# the console on group membership. Unset => admin-token-only.
+dependencies:
+  # Postgres DSN, e.g. postgres://user:pass@host:5432/acp-proxy?sslmode=require
+  # (database auto-created + migrated on first connect). Empty / unset env => in-memory.
+  db: "${ACP_DB_DSN}"
+  # e.g. oidc://<clientID>:<secret>@cognito-idp.<region>.amazonaws.com/<poolId>?scope=openid%20profile%20email&groups=admin
+  # or "user:pass" for HTTP Basic. Empty / unset env => admin-token-only.
+  auth: "${ACP_AUTH_DSN}"
+
+# Request log. retention: rows older than this are deleted hourly (default 7d).
+# enabled: set false to turn request-log storage off entirely (/logs goes empty).
+logs:
+  retention: "168h"
+  enabled: true
+
+# Anthropic-compatible API keys accepted on /v1/* via x-api-key / Bearer.
+apiKeys:
+  - name: default
+    key: "${ACP_API_KEY}"
+
+# Admin console + /admin/api bearer token.
+admin:
+  token: "${ACP_ADMIN_TOKEN}"
+
+kiro:
+  bin: "kiro-cli"
+  engine: "v2"
+  ejectAfterFailures: 3                     # v2 engine exposes only the proxy's tools
+  defaultModel: "claude-opus-5.5"
+  models:
+    - "claude-opus-5.5"
+    - "claude-sonnet-5.5"
+    - "claude-haiku-5.5"
+  # Map Anthropic model ids to kiro runtime model ids.
+  modelAliases:
+    claude-opus-4-5: "claude-opus-5.5"
+    claude-3-5-sonnet: "claude-sonnet-5.5"
+  maxWorkersPerAccount: 4
+  # Client-session affinity: every turn of one client session (Claude Code
+  # session id, x-session-id, metadata.user_id, or a conversation fingerprint)
+  # goes to the same kiro account. Idle pins expire after this.
+  sessionAffinityTTL: "12h"
+  requestTimeout: "15m"
+  healthInterval: "10m"
+  reloginAfter: "144h"
+
+# Managed Identity Center accounts (optional). Leave identityStoreId/instanceArn
+# empty to disable provisioning and group sync (custom device-flow accounts and
+# config/UI accounts still work). Example values:
+#   startUrl: "https://d-1234567890.awsapps.com/start"
+#   identityStoreId: "d-1234567890"
+#   instanceArn: "arn:aws:sso:::instance/ssoins-0123456789abcdef"
+identityCenter:
+  startUrl: ""
+  region: "us-east-1"
+  identityStoreId: ""
+  instanceArn: ""
+  group: "pro"
+  # Periodically bring every member of the group above into the pool, so
+  # accounts need not be listed below. New members are added and provisioned on
+  # first login; members removed from the group are disabled.
+  autoSync: true
+  syncInterval: "15m"
+
+login:
+  browser: "/usr/bin/chromium"
+  timeout: "10m"
+
+# No static accounts: the pool is populated from the Identity Center group above
+# (autoSync) and from the admin UI. Add seed accounts here only if you want them
+# present without Identity Center sync.
+accounts: []

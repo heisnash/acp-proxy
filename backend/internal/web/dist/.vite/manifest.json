@@ -1,0 +1,95 @@
+{
+  "_AppShell-Ch78FJ6b.js": {
+    "file": "assets/AppShell-Ch78FJ6b.js",
+    "name": "AppShell",
+    "imports": [
+      "_Toast-BlDEKMEX.js",
+      "_ui-gze3xpkk.js"
+    ]
+  },
+  "_Toast-BlDEKMEX.js": {
+    "file": "assets/Toast-BlDEKMEX.js",
+    "name": "Toast"
+  },
+  "_ui-gze3xpkk.js": {
+    "file": "assets/ui-gze3xpkk.js",
+    "name": "ui",
+    "imports": [
+      "_Toast-BlDEKMEX.js"
+    ]
+  },
+  "src/routes/[...404].tsx?pick=default&pick=$css&lang.tsx": {
+    "file": "assets/_.404_-CzLjCuoH.js",
+    "name": "_.404_",
+    "src": "src/routes/[...404].tsx?pick=default&pick=$css&lang.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_Toast-BlDEKMEX.js",
+      "_ui-gze3xpkk.js"
+    ]
+  },
+  "src/routes/accounts.tsx?pick=default&pick=$css&lang.tsx": {
+    "file": "assets/accounts-8eRpxOX7.js",
+    "name": "accounts",
+    "src": "src/routes/accounts.tsx?pick=default&pick=$css&lang.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_Toast-BlDEKMEX.js",
+      "_AppShell-Ch78FJ6b.js",
+      "_ui-gze3xpkk.js"
+    ]
+  },
+  "src/routes/index.tsx?pick=default&pick=$css&lang.tsx": {
+    "file": "assets/index-Crn-KgWu.js",
+    "name": "index",
+    "src": "src/routes/index.tsx?pick=default&pick=$css&lang.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_Toast-BlDEKMEX.js",
+      "_AppShell-Ch78FJ6b.js",
+      "_ui-gze3xpkk.js",
+      "virtual:solid-ssr-entry-client.tsx"
+    ]
+  },
+  "src/routes/logs.tsx?pick=default&pick=$css&lang.tsx": {
+    "file": "assets/logs-DeqEsU_1.js",
+    "name": "logs",
+    "src": "src/routes/logs.tsx?pick=default&pick=$css&lang.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_Toast-BlDEKMEX.js",
+      "_AppShell-Ch78FJ6b.js",
+      "_ui-gze3xpkk.js"
+    ]
+  },
+  "src/routes/playground.tsx?pick=default&pick=$css&lang.tsx": {
+    "file": "assets/playground-D6EXWOkk.js",
+    "name": "playground",
+    "src": "src/routes/playground.tsx?pick=default&pick=$css&lang.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_Toast-BlDEKMEX.js",
+      "_AppShell-Ch78FJ6b.js",
+      "_ui-gze3xpkk.js"
+    ]
+  },
+  "virtual:solid-ssr-entry-client.tsx": {
+    "file": "assets/app-DLgVjGEw.js",
+    "name": "virtual_solid-ssr-entry-client",
+    "src": "virtual:solid-ssr-entry-client.tsx",
+    "isEntry": true,
+    "imports": [
+      "_Toast-BlDEKMEX.js"
+    ],
+    "dynamicImports": [
+      "src/routes/[...404].tsx?pick=default&pick=$css&lang.tsx",
+      "src/routes/accounts.tsx?pick=default&pick=$css&lang.tsx",
+      "src/routes/index.tsx?pick=default&pick=$css&lang.tsx",
+      "src/routes/logs.tsx?pick=default&pick=$css&lang.tsx",
+      "src/routes/playground.tsx?pick=default&pick=$css&lang.tsx"
+    ],
+    "css": [
+      "assets/app-F2e_yKzp.css"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{{- $persist := .Values.persistence | default dict }}
+{{- $sc := ($persist.createStorageClass | default dict) }}
+{{- if and $persist.enabled ($sc.enabled | default false) }}
+# gp3 EBS StorageClass for the per-pod /data volumes. WaitForFirstConsumer creates
+# each volume in the AZ the pod is first scheduled to; the PV's node affinity then
+# pins the pod to that AZ on every restart.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: {{ $sc.name | default "acp-proxy-ebs" }}
+provisioner: {{ $sc.provisioner | default "ebs.csi.eks.amazonaws.com" }}
+reclaimPolicy: {{ $sc.reclaimPolicy | default "Retain" }}
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
+parameters:
+  type: {{ $sc.type | default "gp3" }}
+  encrypted: {{ ternary "true" "false" (ne (toString $sc.encrypted) "false") | quote }}
+{{- end }}

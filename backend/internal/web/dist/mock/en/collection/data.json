@@ -1,0 +1,55 @@
+{
+  "data": [
+    {
+      "id": "r1",
+      "name": "Primary pipeline",
+      "owner": "Nash Li",
+      "status": "active",
+      "updatedAt": "-12m",
+      "tags": [
+        "production"
+      ]
+    },
+    {
+      "id": "r2",
+      "name": "Nightly export",
+      "owner": "Alex Turner",
+      "status": "active",
+      "updatedAt": "-5h",
+      "tags": [
+        "scheduled",
+        "batch"
+      ]
+    },
+    {
+      "id": "r3",
+      "name": "Staging mirror",
+      "owner": "Sam Rivera",
+      "status": "paused",
+      "updatedAt": "-2d",
+      "tags": [
+        "staging"
+      ]
+    },
+    {
+      "id": "r4",
+      "name": "Archive cleanup",
+      "owner": "Nash Li",
+      "status": "failed",
+      "updatedAt": "-4d",
+      "tags": [
+        "maintenance"
+      ]
+    },
+    {
+      "id": "r5",
+      "name": "Search reindex",
+      "owner": "Alex Turner",
+      "status": "active",
+      "updatedAt": "-9d",
+      "tags": [
+        "search"
+      ]
+    }
+  ]
+}

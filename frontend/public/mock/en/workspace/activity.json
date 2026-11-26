@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "id": "a1",
+      "title": "Brand guidelines updated",
+      "detail": "Alex Turner replaced 3 pages",
+      "icon": "edit",
+      "tone": "primary",
+      "at": "-18m"
+    },
+    {
+      "id": "a2",
+      "title": "Riley Chen invited",
+      "detail": "Pending acceptance",
+      "icon": "person_add",
+      "tone": "success",
+      "at": "-4h"
+    },
+    {
+      "id": "a3",
+      "title": "Storage at 82%",
+      "detail": "Approaching the plan limit",
+      "icon": "warning",
+      "tone": "warning",
+      "at": "-26h"
+    },
+    {
+      "id": "a4",
+      "title": "Export failed",
+      "detail": "Retrying in 10 minutes",
+      "icon": "error",
+      "tone": "error",
+      "at": "-3d"
+    }
+  ]
+}

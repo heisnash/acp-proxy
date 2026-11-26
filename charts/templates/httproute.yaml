@@ -1,0 +1,59 @@
+{{- $root := include "acp.rootPath" . }}
+{{- $listener := include "acp.listener" . }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: acp-proxy
+spec:
+  parentRefs:
+    - name: {{ .Values.global.gateway }}
+      namespace: {{ .Values.global.gatewayNamespace }}
+      {{- if $listener }}
+      sectionName: {{ $listener }}
+      {{- end }}
+  hostnames:
+    {{- include "acp.hostnames" . | trim | nindent 4 }}
+  rules:
+    # The whole app (console, /auth, /admin/api, /v1) lives under rootPath. The
+    # prefix is forwarded as-is: the server strips it itself (server.rootPath), so
+    # no URLRewrite is needed, and on a hostname shared with another app (e.g.
+    # LiteLLM on "/") this longer prefix wins the match.
+    - matches:
+        - path:
+            type: PathPrefix
+            value: {{ $root | default "/" }}
+      # Model completions (and a cold device-flow login) run well past Envoy's
+      # 15s default; allow long-lived requests and streaming.
+      timeouts:
+        request: {{ .Values.requestTimeout | default "0s" | quote }}
+        backendRequest: {{ .Values.requestTimeout | default "0s" | quote }}
+      backendRefs:
+        - name: acp-proxy
+          port: 8080
+{{- if eq (include "acp.httpsRedirect" .) "true" }}
+---
+# Redirect plain HTTP to HTTPS (needs a gateway listener named "http"). Turn it
+# off (gateway.httpsRedirect=false) behind a TLS-terminating CDN such as
+# CloudFront, whose origin requests arrive over HTTP.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: acp-proxy-https-redirect
+spec:
+  parentRefs:
+    - name: {{ .Values.global.gateway }}
+      namespace: {{ .Values.global.gatewayNamespace }}
+      sectionName: http
+  hostnames:
+    {{- include "acp.hostnames" . | trim | nindent 4 }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: {{ $root | default "/" }}
+      filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301
+{{- end }}

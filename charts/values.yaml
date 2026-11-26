@@ -1,0 +1,159 @@
+global:
+  gateway: eg
+  gatewayNamespace: envoy-gateway-system
+
+# Gateway attachment.
+gateway:
+  # Listener (sectionName) of the Gateway the routes attach to. "" attaches to
+  # every listener — needed behind CloudFront, whose origin requests reach the
+  # Gateway's plain-HTTP listener while API clients use HTTPS.
+  listener: https
+  # Add an HTTP->HTTPS redirect route on the Gateway's "http" listener.
+  # Must be false when a CDN talks to the Gateway over HTTP (CloudFront VPC origin).
+  httpsRedirect: true
+
+image:
+  repository: ghcr.io/heisnash/acp-proxy
+  tag: ""                 # "" = the chart's appVersion
+  pullPolicy: IfNotPresent
+
+# Console (frontend) hostname; also builds the OIDC redirect
+# https://<host><rootPath>/auth/oidc/callback.
+host: acp-proxy.example.com
+# Optional separate API (backend) hostname, e.g. a Global Accelerator DNS name.
+# The route serves both; the console shows https://<apiHost><rootPath> as the endpoint.
+apiHost: ""
+# Extra hostnames served by the same route.
+hostAliases: []
+
+# Path prefix the whole app is mounted under: console at https://<host>/acp-proxy/,
+# API at https://<apiHost>/acp-proxy/v1/messages (Anthropic base URL
+# https://<apiHost>/acp-proxy). "" serves it at the domain root. The server strips
+# the prefix itself, so the gateway forwards it unchanged.
+rootPath: /acp-proxy
+
+requestTimeout: "0s"
+
+# Horizontal scaling. Accounts are sharded across replicas (each account's
+# kiro-cli logs in on exactly one pod); sessions are routed to the owning pod
+# (layer 1 = gateway consistent-hash on a session header, layer 2 = app-level
+# forwarding for header-less sessions). More than 1 replica needs
+# dependencies.redis for membership (without it every pod owns every account).
+replicas: 1
+
+# IRSA role granting Identity Center user/password/MFA management (managed
+# Identity Center accounts only; not needed for custom device-flow accounts).
+# Needs identitystore:*, sso:*, sso-admin:* on the instance (or a scoped subset).
+irsaRoleArn: ""
+
+# /data holds accounts.json and every account's isolated kiro HOME (its login).
+# Without persistence it is an emptyDir: a restarted pod has to log its accounts
+# in again (custom device-flow accounts need a human to re-approve). With
+# persistence each pod gets its own PVC (volumeClaimTemplates).
+# NOTE: volumeClaimTemplates cannot be changed on an existing StatefulSet; to
+# toggle this on a live release delete the StatefulSet with --cascade=orphan first,
+# helm upgrade, then delete the adopted pods (their volumes cannot change in place).
+# EBS volumes are zonal: the PV's node affinity keeps each pod in its volume's AZ
+# across restarts (the scheduler, and Karpenter/Auto Mode, place it there).
+persistence:
+  enabled: false
+  storageClass: ""        # "" = the cluster default StorageClass (or the one below)
+  size: 20Gi
+  # Optionally let the chart create a gp3 EBS StorageClass (cluster-scoped) and
+  # use it when storageClass is "". Retain keeps the EBS volume (the logins) even
+  # if the PVC is deleted. provisioner: ebs.csi.eks.amazonaws.com = EKS Auto
+  # Mode's built-in driver; ebs.csi.aws.com = the EBS CSI add-on.
+  createStorageClass:
+    enabled: false
+    name: acp-proxy-ebs
+    provisioner: ebs.csi.eks.amazonaws.com
+    type: gp3
+    reclaimPolicy: Retain
+    encrypted: true
+ephemeralDataSize: 8Gi    # emptyDir size limit when persistence is off
+
+nodeSelector: {}          # the image is linux/arm64 only, e.g. {kubernetes.io/arch: arm64}
+# Spread the replicas over availability zones (one AZ outage takes out at most
+# one pod). Soft (ScheduleAnyway): a bound EBS volume's AZ always wins.
+zoneSpread: false
+tolerations: []
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    memory: 4Gi
+
+# External dependencies (common-go convention: name -> DSN). All optional.
+dependencies:
+  # Postgres: request log (/logs), persisted session affinity, and the shared
+  # store of UI/custom accounts (survive restarts, shared across replicas).
+  # The database is created on first connect if missing; migrations run at
+  # startup. Prefer secrets.dbDSN for a DSN with a password.
+  #   postgres://user:pass@host:5432/acp-proxy?sslmode=require
+  db: ""
+  # Redis for multi-replica membership + account-ownership sharding.
+  # Empty => single-node (owns all accounts). TLS: rediss://:pass@host:6379/0
+  redis: ""
+  # Admin-console login. Two forms:
+  #   - OIDC URI (common-go dependencies/oidc):
+  #       oidc://clientID:secret@issuer[/path]?scope=openid%20profile%20email&groups=admin
+  #     Confidential client (secret) or public (empty secret, PKCE); server-side BFF.
+  #     <claim>=v1 v2 gates login on a token claim (e.g. a Cognito pre-token-gen
+  #     Lambda that injects a top-level "groups" claim -> groups=admin).
+  #   - Basic auth (no scheme): "user:pass" — the browser-native Basic prompt.
+  # Empty => admin-token-only. The admin token remains a fallback either way.
+  auth: ""
+
+# Secrets. Provide via --set or a pre-created Secret (secretName).
+secretName: ""           # when set, use an existing Secret with the keys below
+secrets:
+  adminToken: ""         # ACP_ADMIN_TOKEN (admin API bearer token; empty disables it)
+  storeKey: ""           # KP_SECRET_KEY (seals stored passwords + signs console cookies)
+  apiKeys: []            # list of raw API key strings for /v1/*
+  dbDSN: ""              # ACP_DB_DSN; when set, overrides dependencies.db (keeps the password out of the ConfigMap)
+
+cluster:
+  # Enable the Envoy gateway-level consistent-hash policy (layer 1). Only
+  # rendered when replicas > 1.
+  gatewayAffinity: true
+  # Session headers the gateway consistent-hashes on, and that the app treats as
+  # "already routed by the gateway". The app forwards only sessions without any
+  # of these headers (layer 2).
+  stickyHeaders:
+    - X-Claude-Code-Session-Id
+    - X-Session-Id
+
+config:
+  defaultModel: claude-opus-5.5
+  models:
+    - claude-opus-5.5
+    - claude-sonnet-5.5
+    - claude-haiku-5.5
+  ejectAfterFailures: 3
+  workerIdleTimeout: "15m"    # close an account's kiro-cli process after this long idle (reclaims memory); next request restarts it
+  sessionAffinityTTL: "12h"   # idle client sessions stay pinned to their kiro account this long
+  # Request pacing (both default off). requestJitter adds a random 0..N delay
+  # before each upstream prompt so timing is not perfectly regular. accountRateLimit
+  # is a SOFT per-account cap in requests/minute: accounts over the cap are
+  # deprioritised when placing NEW sessions (spreading fresh load), while existing
+  # pinned sessions stay on their account (affinity preserved). (Each account
+  # already gets a distinct kiro-cli telemetry client id via its isolated HOME.)
+  requestJitter: "0s"
+  accountRateLimit: 0
+  logRetention: "168h"        # request-log rows older than this are deleted (default 7 days)
+  logsEnabled: true           # set false to disable request-log storage entirely (/logs goes empty)
+  # Managed Identity Center (optional): the proxy provisions users, resets their
+  # passwords and logs them in headlessly; needs irsaRoleArn. Leave empty to use
+  # only custom accounts (your own Identity Center, device-flow login approved by
+  # a human in the console).
+  identityCenter:
+    startUrl: ""              # https://d-xxxxxxxxxx.awsapps.com/start
+    region: ""                # Identity Center region, e.g. us-east-1
+    identityStoreId: ""       # d-xxxxxxxxxx
+    instanceArn: ""           # arn:aws:sso:::instance/ssoins-...
+    group: ""                 # group whose members hold the Kiro subscription
+    autoSync: false
+    syncInterval: "15m"
+  accounts: []

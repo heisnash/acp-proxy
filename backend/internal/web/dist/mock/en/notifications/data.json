@@ -1,0 +1,48 @@
+{
+  "data": [
+    {
+      "id": "n1",
+      "type": "success",
+      "title": "Job completed",
+      "message": "Nightly export finished in 3m 12s.",
+      "createdAt": "-4m",
+      "read": false,
+      "link": "/collection"
+    },
+    {
+      "id": "n2",
+      "type": "info",
+      "title": "New member joined",
+      "message": "Alex Turner accepted the invitation to the tenant.",
+      "createdAt": "-55m",
+      "read": false,
+      "link": "/workspace"
+    },
+    {
+      "id": "n3",
+      "type": "warning",
+      "title": "Quota at 82%",
+      "message": "Storage is approaching the plan limit for this month.",
+      "createdAt": "-5h",
+      "read": false,
+      "link": "/settings/general"
+    },
+    {
+      "id": "n4",
+      "type": "error",
+      "title": "Sync failed",
+      "message": "Could not reach the upstream source. Retrying in 10 minutes.",
+      "createdAt": "-26h",
+      "read": true,
+      "link": "/records"
+    },
+    {
+      "id": "n5",
+      "type": "info",
+      "title": "Weekly digest ready",
+      "message": "Your summary for last week is available.",
+      "createdAt": "-3d",
+      "read": true
+    }
+  ]
+}

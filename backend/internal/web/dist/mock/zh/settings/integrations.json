@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": "github",
+      "name": "GitHub",
+      "description": "同步仓库与 issue",
+      "icon": "github",
+      "connected": true
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "description": "同步仓库与合并请求",
+      "icon": "gitlab",
+      "connected": false
+    },
+    {
+      "id": "webhook",
+      "name": "Webhooks",
+      "description": "将事件发送到 HTTP 端点",
+      "icon": "webhook",
+      "connected": false
+    }
+  ]
+}

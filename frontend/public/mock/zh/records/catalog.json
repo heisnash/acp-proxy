@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "id": "traffic",
+      "name": "Traffic",
+      "icon": "swap_horiz",
+      "owner": "Nash Li",
+      "records": 128400,
+      "tier": "Enterprise",
+      "note": "请求与延迟时序，每个服务每分钟一行。"
+    },
+    {
+      "id": "billing",
+      "name": "Billing",
+      "icon": "receipt_long",
+      "owner": "Mei Chen",
+      "records": 41880,
+      "tier": "Pro",
+      "note": "发票、抵扣，以及与之对账的总账。"
+    },
+    {
+      "id": "identity",
+      "name": "Identity",
+      "icon": "badge",
+      "owner": "Alex Turner",
+      "records": 17204,
+      "tier": "Pro",
+      "note": "账户、会话，以及其背后的审计轨迹。"
+    },
+    {
+      "id": "archive",
+      "name": "Archive",
+      "icon": "inventory_2",
+      "owner": "Tom Vogel",
+      "records": 960,
+      "tier": "Free",
+      "note": "已退役的集合，仍可读但不再写入。"
+    }
+  ]
+}

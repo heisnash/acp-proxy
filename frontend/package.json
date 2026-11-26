@@ -1,0 +1,41 @@
+{
+  "name": "acp-proxy-frontend",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "dev": "vite",
+    "build": "vite build",
+    "serve": "vite preview",
+    "test": "vitest"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource-variable/material-symbols-outlined": "5.3.3",
+    "@solidjs/router": "2.0.0",
+    "@solidjs/web": "2.0.1",
+    "clsx": "^2.1.1",
+    "msw": "2.15.0",
+    "solid-js": "2.0.1",
+    "tailwind-merge": "^3.6.0"
+  },
+  "devDependencies": {
+    "@solidjs/testing-library": "1.0.0-rc.2",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@tailwindcss/vite": "^4.3.3",
+    "@testing-library/jest-dom": "^7.0.1",
+    "filesystem-routing": "0.4.2",
+    "jsdom": "^30.0.1",
+    "tailwindcss": "^4.3.3",
+    "tailwindcss-animate": "^1.0.7",
+    "typescript": "7.0.2",
+    "vite": "8.2.2",
+    "vitest": "^5.0.0-rc.2"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public/mock"
+    ]
+  }
+}

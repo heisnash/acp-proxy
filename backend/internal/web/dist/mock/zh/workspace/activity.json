@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "id": "a1",
+      "title": "Brand guidelines 已更新",
+      "detail": "Alex Turner 替换了 3 页",
+      "icon": "edit",
+      "tone": "primary",
+      "at": "-18m"
+    },
+    {
+      "id": "a2",
+      "title": "已邀请 Riley Chen",
+      "detail": "等待接受",
+      "icon": "person_add",
+      "tone": "success",
+      "at": "-4h"
+    },
+    {
+      "id": "a3",
+      "title": "存储已达 82%",
+      "detail": "接近套餐上限",
+      "icon": "warning",
+      "tone": "warning",
+      "at": "-26h"
+    },
+    {
+      "id": "a4",
+      "title": "导出失败",
+      "detail": "10 分钟后重试",
+      "icon": "error",
+      "tone": "error",
+      "at": "-3d"
+    }
+  ]
+}

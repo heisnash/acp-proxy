@@ -1,0 +1,33 @@
+{
+  "data": [
+    {
+      "user": {
+        "name": "Nash Li",
+        "username": "nashli",
+        "email": "nash.li@acme.com",
+        "isAdmin": true
+      },
+      "activeTenantId": "tn-core",
+      "tenants": [
+        {
+          "id": "tn-personal",
+          "name": "Personal",
+          "tenantId": "tnt_9f4c21a7b3",
+          "plan": "Free"
+        },
+        {
+          "id": "tn-core",
+          "name": "acp-proxy",
+          "tenantId": "tnt_5b81e07d2c",
+          "plan": "Pool"
+        },
+        {
+          "id": "tn-labs",
+          "name": "Labs",
+          "tenantId": "tnt_c3d90f6a15",
+          "plan": "Trial"
+        }
+      ]
+    }
+  ]
+}

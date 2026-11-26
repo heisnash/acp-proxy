@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": "files",
+      "label": "文件",
+      "value": "128",
+      "icon": "folder",
+      "delta": 6
+    },
+    {
+      "id": "members",
+      "label": "成员",
+      "value": "17",
+      "icon": "group",
+      "delta": 2
+    },
+    {
+      "id": "storage",
+      "label": "存储",
+      "value": "82%",
+      "icon": "database",
+      "delta": 4,
+      "invertDelta": true
+    },
+    {
+      "id": "activity",
+      "label": "活动",
+      "value": "341",
+      "icon": "history"
+    }
+  ]
+}

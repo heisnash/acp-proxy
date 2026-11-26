@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": "files",
+      "label": "Files",
+      "value": "128",
+      "icon": "folder",
+      "delta": 6
+    },
+    {
+      "id": "members",
+      "label": "Members",
+      "value": "17",
+      "icon": "group",
+      "delta": 2
+    },
+    {
+      "id": "storage",
+      "label": "Storage",
+      "value": "82%",
+      "icon": "database",
+      "delta": 4,
+      "invertDelta": true
+    },
+    {
+      "id": "activity",
+      "label": "Activity",
+      "value": "341",
+      "icon": "history"
+    }
+  ]
+}

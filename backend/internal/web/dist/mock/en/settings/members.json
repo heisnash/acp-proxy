@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": "tm1",
+      "name": "Nash Li",
+      "email": "nash.li@acme.example",
+      "role": "Owner",
+      "addedAt": "-400d"
+    },
+    {
+      "id": "tm2",
+      "name": "Alex Turner",
+      "email": "alex.turner@acme.example",
+      "role": "Admin",
+      "addedAt": "-120d"
+    },
+    {
+      "id": "tm3",
+      "name": "Sam Rivera",
+      "email": "sam.rivera@acme.example",
+      "role": "Editor",
+      "addedAt": "-30d"
+    },
+    {
+      "id": "tm4",
+      "name": "Dana Cole",
+      "email": "dana.cole@acme.example",
+      "role": "Viewer",
+      "addedAt": "-6d"
+    }
+  ]
+}

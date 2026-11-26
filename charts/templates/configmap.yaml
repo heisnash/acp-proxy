@@ -1,0 +1,76 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: acp-proxy-config
+data:
+  config.yaml: |
+    {{- $root := include "acp.rootPath" . }}
+    server:
+      addr: ":8080"
+      # Console origin (OIDC redirect = publicURL + rootPath + /auth/oidc/callback).
+      publicURL: "https://{{ .Values.host }}"
+      rootPath: {{ $root | quote }}
+      # API base URL shown in the console (the API host when it differs).
+      apiURL: {{ if .Values.apiHost }}"https://{{ .Values.apiHost }}{{ $root }}"{{ else }}""{{ end }}
+    dataDir: "/data"
+    # Optional: Postgres for request logs + session affinity. Unset/unreachable
+    # -> in-memory only. secrets.dbDSN (Secret env) overrides dependencies.db.
+    dependencies:
+      db: {{ if .Values.secrets.dbDSN }}"${ACP_DB_DSN}"{{ else }}{{ .Values.dependencies.db | quote }}{{ end }}
+      redis: {{ .Values.dependencies.redis | default "" | quote }}
+      # OIDC provider for admin-console login (common-go dependencies/oidc).
+      # Empty => admin-token-only. The admin token remains a fallback either way.
+      auth: {{ .Values.dependencies.auth | default "" | quote }}
+    cluster:
+      stickyHeaders:
+        {{- range .Values.cluster.stickyHeaders }}
+        - {{ . | quote }}
+        {{- end }}
+    logs:
+      retention: {{ .Values.config.logRetention | default "168h" | quote }}
+      {{- if hasKey .Values.config "logsEnabled" }}
+      enabled: {{ .Values.config.logsEnabled }}
+      {{- else }}
+      enabled: true
+      {{- end }}
+    apiKeys:
+      {{- range $i, $k := .Values.secrets.apiKeys }}
+      - name: key{{ $i }}
+        key: "${ACP_API_KEY_{{ $i }}}"
+      {{- end }}
+    admin:
+      token: "${ACP_ADMIN_TOKEN}"
+    kiro:
+      bin: "kiro-cli"
+      engine: "v2"
+      ejectAfterFailures: {{ .Values.config.ejectAfterFailures }}
+      defaultModel: "{{ .Values.config.defaultModel }}"
+      models:
+        {{- range .Values.config.models }}
+        - "{{ . }}"
+        {{- end }}
+      maxWorkersPerAccount: 4
+      workerIdleTimeout: {{ .Values.config.workerIdleTimeout | quote }}
+      sessionAffinityTTL: {{ .Values.config.sessionAffinityTTL | quote }}
+      requestTimeout: "15m"
+      healthInterval: "10m"
+      reloginAfter: "144h"
+      requestJitter: {{ .Values.config.requestJitter | default "0s" | quote }}
+      accountRateLimit: {{ .Values.config.accountRateLimit | default 0 }}
+    {{- $idc := .Values.config.identityCenter | default dict }}
+    identityCenter:
+      startUrl: "{{ $idc.startUrl }}"
+      region: "{{ $idc.region }}"
+      identityStoreId: "{{ $idc.identityStoreId }}"
+      instanceArn: "{{ $idc.instanceArn }}"
+      group: "{{ $idc.group }}"
+      autoSync: {{ $idc.autoSync | default false }}
+      syncInterval: "{{ $idc.syncInterval | default "15m" }}"
+    login:
+      browser: "/usr/bin/chromium"
+      timeout: "10m"
+    accounts:
+      {{- range (.Values.config.accounts | default list) }}
+      - username: "{{ .username }}"
+        autoLogin: {{ .autoLogin }}
+      {{- end }}

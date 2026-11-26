@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "id": "traffic",
+      "name": "Traffic",
+      "icon": "swap_horiz",
+      "owner": "Nash Li",
+      "records": 128400,
+      "tier": "Enterprise",
+      "note": "Request and latency series, one row per service per minute."
+    },
+    {
+      "id": "billing",
+      "name": "Billing",
+      "icon": "receipt_long",
+      "owner": "Mei Chen",
+      "records": 41880,
+      "tier": "Pro",
+      "note": "Invoices, credits and the ledger they reconcile against."
+    },
+    {
+      "id": "identity",
+      "name": "Identity",
+      "icon": "badge",
+      "owner": "Alex Turner",
+      "records": 17204,
+      "tier": "Pro",
+      "note": "Accounts, sessions and the audit trail behind them."
+    },
+    {
+      "id": "archive",
+      "name": "Archive",
+      "icon": "inventory_2",
+      "owner": "Tom Vogel",
+      "records": 960,
+      "tier": "Free",
+      "note": "Retired collections, kept readable but no longer written."
+    }
+  ]
+}

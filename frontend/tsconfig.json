@@ -1,0 +1,44 @@
+{
+  "compilerOptions": {
+    // General
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+
+    // Modules
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": true,
+    // TS 7 has no `baseUrl`, and every `paths` entry must start with `./`.
+    // That was the only source change the compiler demanded across the four
+    // apps in this repo when they moved to the native compiler.
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+
+    // Type Checking & Safety
+    "strict": true,
+    "skipLibCheck": true,
+    "noFallthroughCasesInSwitch": true,
+    // On, and it costs something at every index: a `arr[i]` is `T | undefined`.
+    // Kept because the mock engine and the pager both index by computed offsets,
+    // which is exactly where an off-by-one hides.
+    "noUncheckedIndexedAccess": true,
+    "types": ["vite/client"]
+  },
+  // `vite.config.ts` is deliberately OUTSIDE the program: it imports `node:path`
+  // and `node:fs`, and `@types/node` is not a dependency of this project (the
+  // package.json is frozen). Vite transpiles its config with oxc and never
+  // typechecks it, so nothing is lost — but including it here would fail the
+  // gate on `Cannot find module 'node:path'`.
+  //
+  // `file-routes.d.ts` IS included: it is the generated declaration that types
+  // `virtual:file-routes` as a literal tuple, which is what keeps `paths()` typed.
+  "include": ["src", "file-routes.d.ts", "vitest-setup.ts"]
+}

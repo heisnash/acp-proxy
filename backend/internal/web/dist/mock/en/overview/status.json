@@ -1,0 +1,17 @@
+{
+  "data": [
+    {
+      "id": "api",
+      "state": "operational"
+    },
+    {
+      "id": "workers",
+      "state": "operational"
+    },
+    {
+      "id": "storage",
+      "state": "percent",
+      "percent": 82
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": "github",
+      "name": "GitHub",
+      "description": "Sync repositories and issues",
+      "icon": "github",
+      "connected": true
+    },
+    {
+      "id": "gitlab",
+      "name": "GitLab",
+      "description": "Sync repositories and merge requests",
+      "icon": "gitlab",
+      "connected": false
+    },
+    {
+      "id": "webhook",
+      "name": "Webhooks",
+      "description": "Send events to an HTTP endpoint",
+      "icon": "webhook",
+      "connected": false
+    }
+  ]
+}

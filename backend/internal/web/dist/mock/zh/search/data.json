@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": "r-1",
+      "title": "Quarterly report",
+      "description": "Nash Li 于 2 天前更新",
+      "icon": "description",
+      "href": "/workspace"
+    },
+    {
+      "id": "r-2",
+      "title": "Onboarding checklist",
+      "description": "Alex Turner 于上周更新",
+      "icon": "checklist",
+      "href": "/workspace"
+    },
+    {
+      "id": "r-3",
+      "title": "Release notes",
+      "description": "上个月更新",
+      "icon": "history",
+      "href": "/workspace"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "id": "totalItems",
+      "value": 1284,
+      "delta": 12.5,
+      "icon": "inventory_2"
+    },
+    {
+      "id": "active",
+      "value": 342,
+      "delta": 4.1,
+      "icon": "bolt"
+    },
+    {
+      "id": "pending",
+      "value": 28,
+      "delta": -8.3,
+      "invertDelta": true,
+      "icon": "pending"
+    },
+    {
+      "id": "members",
+      "value": 17,
+      "icon": "group"
+    }
+  ]
+}

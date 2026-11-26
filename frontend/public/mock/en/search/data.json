@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": "r-1",
+      "title": "Quarterly report",
+      "description": "Updated 2 days ago by Nash Li",
+      "icon": "description",
+      "href": "/workspace"
+    },
+    {
+      "id": "r-2",
+      "title": "Onboarding checklist",
+      "description": "Updated last week by Alex Turner",
+      "icon": "checklist",
+      "href": "/workspace"
+    },
+    {
+      "id": "r-3",
+      "title": "Release notes",
+      "description": "Updated last month",
+      "icon": "history",
+      "href": "/workspace"
+    }
+  ]
+}

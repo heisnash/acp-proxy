@@ -1,0 +1,24 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "IdentityStoreUsers",
+      "Effect": "Allow",
+      "Action": [
+        "identitystore:CreateUser",
+        "identitystore:DeleteUser",
+        "identitystore:DescribeUser",
+        "identitystore:GetUserId",
+        "identitystore:GetGroupId",
+        "identitystore:CreateGroupMembership",
+        "identitystore:ListGroupMemberships",
+        "sso:GetSsoConfiguration",
+        "sso:UpdateSsoConfiguration",
+        "sso-admin:ListInstances",
+        "sso-admin:ListApplications",
+        "sso-admin:ListApplicationAssignments"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

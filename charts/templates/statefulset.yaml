@@ -1,0 +1,115 @@
+{{- $persist := .Values.persistence | default dict }}
+{{- $sc := ($persist.createStorageClass | default dict) }}
+{{- $storageClass := $persist.storageClass | default (ternary ($sc.name | default "acp-proxy-ebs") "" (and $persist.enabled ($sc.enabled | default false))) }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: acp-proxy
+spec:
+  serviceName: acp-proxy-headless
+  replicas: {{ .Values.replicas | default 1 }}
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: acp-proxy
+  template:
+    metadata:
+      labels:
+        app: acp-proxy
+      annotations:
+        # Roll the pods when the rendered config changes.
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      serviceAccountName: acp-proxy
+      securityContext:
+        fsGroup: 1000
+      # Give pods time to deregister from Redis membership and close kiro-cli
+      # processes before the node reclaims them.
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: acp-proxy
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["acp-proxy", "-config", "/app/configs/config.yaml"]
+          env:
+            # Per-pod identity used for stable account ownership + cross-pod
+            # forwarding. Ownership is keyed on POD_NAME (stable across restarts),
+            # so an account keeps logging in on the same pod.
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: CLUSTER_SUBDOMAIN
+              value: acp-proxy-headless
+            # kiro HOMEs + accounts.json live under /data: an emptyDir by default
+            # (rebuilt from Identity Center sync + a fresh login on restart), or a
+            # per-pod PVC with persistence.enabled (logins survive restarts).
+            - name: HOME
+              value: /data/.proxyhome
+          envFrom:
+            - secretRef:
+                name: {{ .Values.secretName | default "acp-proxy" }}
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources: {{ toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: config
+              mountPath: /app/configs
+      {{- with .Values.nodeSelector }}
+      nodeSelector: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if .Values.zoneSpread }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: acp-proxy
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations: {{ toYaml . | nindent 8 }}
+      {{- end }}
+      volumes:
+        {{- if not $persist.enabled }}
+        # No PersistentVolumeClaim: per-pod ephemeral scratch only.
+        - name: data
+          emptyDir:
+            sizeLimit: {{ .Values.ephemeralDataSize | default "8Gi" | quote }}
+        {{- end }}
+        - name: config
+          configMap:
+            name: acp-proxy-config
+  {{- if $persist.enabled }}
+  # One volume per pod (acp-proxy-N keeps data-acp-proxy-N): account ownership is
+  # keyed on the stable pod name, so each pod finds its accounts' kiro logins again.
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- if $storageClass }}
+        storageClassName: {{ $storageClass | quote }}
+        {{- end }}
+        resources:
+          requests:
+            storage: {{ $persist.size | default "20Gi" | quote }}
+  {{- end }}

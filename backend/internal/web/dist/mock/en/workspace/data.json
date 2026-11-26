@@ -1,0 +1,58 @@
+{
+  "data": [
+    {
+      "id": "f1",
+      "name": "Quarterly report",
+      "kind": "Document",
+      "icon": "description",
+      "size": "2.4 MB",
+      "updatedAt": "-22m",
+      "tags": [
+        "finance"
+      ]
+    },
+    {
+      "id": "f2",
+      "name": "Brand guidelines",
+      "kind": "Document",
+      "icon": "palette",
+      "size": "18.1 MB",
+      "updatedAt": "-5h",
+      "tags": [
+        "design",
+        "shared"
+      ]
+    },
+    {
+      "id": "f3",
+      "name": "Onboarding checklist",
+      "kind": "Checklist",
+      "icon": "checklist",
+      "size": "64 KB",
+      "updatedAt": "-2d",
+      "tags": [
+        "people"
+      ]
+    },
+    {
+      "id": "f4",
+      "name": "Architecture notes",
+      "kind": "Document",
+      "icon": "schema",
+      "size": "412 KB",
+      "updatedAt": "-6d",
+      "tags": [
+        "engineering"
+      ]
+    },
+    {
+      "id": "f5",
+      "name": "Release archive",
+      "kind": "Archive",
+      "icon": "folder_zip",
+      "size": "96.7 MB",
+      "updatedAt": "-21d",
+      "tags": []
+    }
+  ]
+}

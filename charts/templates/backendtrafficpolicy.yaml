@@ -1,0 +1,24 @@
+{{- if and (gt (int (.Values.replicas | default 1)) 1) .Values.cluster.gatewayAffinity }}
+# Layer 1: gateway-level session stickiness. Envoy consistent-hashes requests
+# carrying a session header to a stable replica, so most traffic (e.g. Claude
+# Code, which always sends X-Claude-Code-Session-Id) lands directly on the pod
+# that owns the session — no application-level forwarding. Requests without any
+# of these headers are routed at the application layer instead (layer 2).
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: acp-proxy-affinity
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: acp-proxy
+  loadBalancer:
+    type: ConsistentHash
+    consistentHash:
+      type: Headers
+      headers:
+        {{- range .Values.cluster.stickyHeaders }}
+        - name: {{ . | quote }}
+        {{- end }}
+{{- end }}

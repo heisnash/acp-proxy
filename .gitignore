@@ -1,0 +1,24 @@
+backend/data/
+backend/vendor-bin/
+/tmp/
+*.log
+reference/
+/backend/server
+.playwright-cli/
+
+# Workspace baseline: local secrets, caches and patch leftovers
+.env
+.env.local
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+*.orig
+*.rej
+
+# Environment-specific / third-party material kept locally, never published
+/deploy/
+CLAUDE.local.md
+.playwright-cli/
+/frontend/docs/tailwind-docs/
+/frontend/docs/solid-docs/

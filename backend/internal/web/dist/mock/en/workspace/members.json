@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": "m1",
+      "name": "Nash Li",
+      "email": "nash.li@acme.com",
+      "role": "Owner",
+      "active": true
+    },
+    {
+      "id": "m2",
+      "name": "Alex Turner",
+      "email": "alex.turner@example.com",
+      "role": "Editor",
+      "active": true
+    },
+    {
+      "id": "m3",
+      "name": "Sam Rivera",
+      "email": "sam.rivera@example.com",
+      "role": "Viewer",
+      "active": true
+    },
+    {
+      "id": "m4",
+      "name": "Riley Chen",
+      "email": "riley.chen@example.com",
+      "role": "Editor",
+      "active": false
+    }
+  ]
+}

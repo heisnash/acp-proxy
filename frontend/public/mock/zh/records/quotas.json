@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "id": "requests",
+      "label": "请求",
+      "icon": "send",
+      "used": 812400,
+      "limit": 1000000,
+      "unit": "每天"
+    },
+    {
+      "id": "storage",
+      "label": "存储",
+      "icon": "database",
+      "used": 486,
+      "limit": 512,
+      "unit": "GB"
+    },
+    {
+      "id": "seats",
+      "label": "席位",
+      "icon": "group",
+      "used": 17,
+      "limit": 25,
+      "unit": "已分配"
+    },
+    {
+      "id": "exports",
+      "label": "导出",
+      "icon": "download",
+      "used": 12,
+      "limit": 50,
+      "unit": "每天"
+    }
+  ]
+}

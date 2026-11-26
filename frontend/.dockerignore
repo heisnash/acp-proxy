@@ -1,0 +1,15 @@
+node_modules
+dist
+.vite
+*.log
+.DS_Store
+
+# 6.7 MB of offline documentation, none of which the build reads.
+#
+# Excluded for the build context's size, but there is a second reason worth stating:
+# Tailwind v4's automatic source detection starts at the CURRENT WORKING DIRECTORY and
+# treats every non-ignored text file as a possible source of class names. `docs/` is 197
+# pages ABOUT class names, and scanning it produced a 1,264,671-byte stylesheet against
+# 128,382. `src/styles/index.css` pins the scan with `source("../")` so this line is not
+# what fixes that — but a context without `docs/` in it cannot regress that way either.
+docs

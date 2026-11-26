@@ -1,0 +1,48 @@
+{
+  "data": [
+    {
+      "id": "n1",
+      "type": "success",
+      "title": "任务已完成",
+      "message": "夜间导出在 3 分 12 秒内完成。",
+      "createdAt": "-4m",
+      "read": false,
+      "link": "/collection"
+    },
+    {
+      "id": "n2",
+      "type": "info",
+      "title": "新成员加入",
+      "message": "Alex Turner 已接受加入该租户的邀请。",
+      "createdAt": "-55m",
+      "read": false,
+      "link": "/workspace"
+    },
+    {
+      "id": "n3",
+      "type": "warning",
+      "title": "配额已达 82%",
+      "message": "本月存储正在接近套餐上限。",
+      "createdAt": "-5h",
+      "read": false,
+      "link": "/settings/general"
+    },
+    {
+      "id": "n4",
+      "type": "error",
+      "title": "同步失败",
+      "message": "无法连接上游数据源，10 分钟后重试。",
+      "createdAt": "-26h",
+      "read": true,
+      "link": "/records"
+    },
+    {
+      "id": "n5",
+      "type": "info",
+      "title": "周报已就绪",
+      "message": "上周的汇总已可查看。",
+      "createdAt": "-3d",
+      "read": true
+    }
+  ]
+}

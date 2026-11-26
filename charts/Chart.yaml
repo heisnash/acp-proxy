@@ -1,0 +1,10 @@
+apiVersion: v2
+name: acp-proxy
+description: Anthropic Messages API-compatible proxy over a pool of kiro-cli ACP accounts
+type: application
+version: 0.3.0
+appVersion: "0.3.0"
+home: https://github.com/heisnash/acp-proxy
+sources:
+  - https://github.com/heisnash/acp-proxy
+keywords: [anthropic, kiro, acp, claude, proxy]
