@@ -39,7 +39,30 @@ requestTimeout: "0s"
 # (layer 1 = gateway consistent-hash on a session header, layer 2 = app-level
 # forwarding for header-less sessions). More than 1 replica needs
 # dependencies.redis for membership (without it every pod owns every account).
+# When autoscale.enabled this value is IGNORED: a fresh install starts at
+# autoscale.minReplicas and the leader then owns spec.replicas (helm upgrades
+# preserve the live count via a lookup, so autoscaling is not undone).
 replicas: 1
+
+# Account-count autoscaling. When enabled, the leader replica patches this
+# StatefulSet's spec.replicas to clamp(ceil(enabledAccounts/accountsPerPod),
+# minReplicas, maxReplicas) — one replica per accountsPerPod accounts, never
+# below minReplicas. The cluster's rendezvous hashing spreads accounts across
+# the replicas (adding one moves ~1/N of them).
+# REQUIRES dependencies.redis (so ownership shards; without it every pod owns
+# every account) and the Role/RoleBinding this block renders (patch the
+# StatefulSet). NOTE: a scale event reshards ~1/N accounts; each moved custom
+# (device-flow) account then needs a human re-login, so scale-down is off by
+# default. Managed/idc-sync (autoLogin) accounts re-login headlessly.
+autoscale:
+  enabled: false
+  accountsPerPod: 20       # one replica per this many enabled accounts
+  minReplicas: 2           # 2 replicas carry up to 2*accountsPerPod accounts
+  maxReplicas: 20          # hard ceiling (safety); raise for very large pools
+  interval: "30s"          # how often the leader re-evaluates
+  scaleUpStabilization: "60s"
+  scaleDownEnabled: false  # shrinking reshards accounts + orphans a PVC
+  scaleDownStabilization: "30m"
 
 # IRSA role granting Identity Center user/password/MFA management (managed
 # Identity Center accounts only; not needed for custom device-flow accounts).

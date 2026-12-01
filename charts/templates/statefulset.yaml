@@ -7,7 +7,21 @@ metadata:
   name: acp-proxy
 spec:
   serviceName: acp-proxy-headless
+  {{- $as := .Values.autoscale | default dict }}
+  {{- if $as.enabled }}
+  # Autoscaled: the leader replica owns spec.replicas at runtime. Preserve the
+  # live count across helm upgrades (so autoscaling is not undone), falling back
+  # to autoscale.minReplicas on first install or when lookup is empty (helm
+  # template / dry-run / CI, where lookup returns nil).
+  {{- $r := $as.minReplicas | default 2 }}
+  {{- $live := lookup "apps/v1" "StatefulSet" .Release.Namespace "acp-proxy" }}
+  {{- if and $live $live.spec $live.spec.replicas }}
+  {{- $r = $live.spec.replicas }}
+  {{- end }}
+  replicas: {{ $r }}
+  {{- else }}
   replicas: {{ .Values.replicas | default 1 }}
+  {{- end }}
   podManagementPolicy: Parallel
   selector:
     matchLabels:

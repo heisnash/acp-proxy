@@ -26,6 +26,17 @@ data:
         {{- range .Values.cluster.stickyHeaders }}
         - {{ . | quote }}
         {{- end }}
+    {{- $as := .Values.autoscale | default dict }}
+    autoscale:
+      enabled: {{ $as.enabled | default false }}
+      accountsPerPod: {{ $as.accountsPerPod | default 20 }}
+      minReplicas: {{ $as.minReplicas | default 2 }}
+      maxReplicas: {{ $as.maxReplicas | default 20 }}
+      interval: {{ $as.interval | default "30s" | quote }}
+      scaleUpStabilization: {{ $as.scaleUpStabilization | default "60s" | quote }}
+      scaleDownEnabled: {{ $as.scaleDownEnabled | default false }}
+      scaleDownStabilization: {{ $as.scaleDownStabilization | default "30m" | quote }}
+      statefulSetName: "acp-proxy"
     logs:
       retention: {{ .Values.config.logRetention | default "168h" | quote }}
       {{- if hasKey .Values.config "logsEnabled" }}

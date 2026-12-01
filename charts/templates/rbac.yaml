@@ -1,0 +1,27 @@
+{{- if (.Values.autoscale | default dict).enabled }}
+# Autoscaling: the leader replica reads and patches this StatefulSet's
+# spec.replicas. Scoped to get/patch on the single object "acp-proxy" — not
+# create/delete, not any other resource.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: acp-proxy-autoscale
+rules:
+  - apiGroups: ["apps"]
+    resources: ["statefulsets"]
+    resourceNames: ["acp-proxy"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: acp-proxy-autoscale
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: acp-proxy-autoscale
+subjects:
+  - kind: ServiceAccount
+    name: acp-proxy
+    namespace: {{ .Release.Namespace }}
+{{- end }}

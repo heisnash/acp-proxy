@@ -41,6 +41,25 @@ type Config struct {
 	Logs Logs `yaml:"logs"`
 	// Cluster configures multi-replica routing.
 	Cluster Cluster `yaml:"cluster"`
+	// Autoscale sizes the StatefulSet to the account count (multi-replica only).
+	Autoscale Autoscale `yaml:"autoscale"`
+}
+
+// Autoscale configures account-count-driven replica scaling. The leader replica
+// keeps spec.replicas at clamp(ceil(enabledAccounts/AccountsPerPod), Min, Max).
+// Needs dependencies.redis (so ownership shards across the replicas) and RBAC to
+// patch the StatefulSet. Disabled by default.
+type Autoscale struct {
+	Enabled          bool          `yaml:"enabled"`
+	AccountsPerPod   int           `yaml:"accountsPerPod"`         // max accounts per replica (default 20)
+	MinReplicas      int           `yaml:"minReplicas"`            // floor (default 2)
+	MaxReplicas      int           `yaml:"maxReplicas"`            // ceiling / safety cap (default 20)
+	Interval         time.Duration `yaml:"interval"`               // evaluation period (default 30s)
+	ScaleUpStable    time.Duration `yaml:"scaleUpStabilization"`   // over-capacity hold before scaling up (default 60s)
+	ScaleDownEnabled bool          `yaml:"scaleDownEnabled"`       // allow shrinking (default false)
+	ScaleDownStable  time.Duration `yaml:"scaleDownStabilization"` // under-capacity hold before scaling down (default 30m)
+	// StatefulSetName is the StatefulSet to patch (default "acp-proxy").
+	StatefulSetName string `yaml:"statefulSetName"`
 }
 
 // Cluster configures multi-replica (horizontal scaling) behaviour.
@@ -284,5 +303,24 @@ func (c *Config) applyDefaults() {
 	}
 	if c.Login.Timeout <= 0 {
 		c.Login.Timeout = 10 * time.Minute
+	}
+	as := &c.Autoscale
+	if as.AccountsPerPod <= 0 {
+		as.AccountsPerPod = 20
+	}
+	if as.MinReplicas <= 0 {
+		as.MinReplicas = 2
+	}
+	if as.MaxReplicas <= 0 {
+		as.MaxReplicas = 20
+	}
+	if as.Interval <= 0 {
+		as.Interval = 30 * time.Second
+	}
+	if as.ScaleUpStable <= 0 {
+		as.ScaleUpStable = 60 * time.Second
+	}
+	if as.ScaleDownStable <= 0 {
+		as.ScaleDownStable = 30 * time.Minute
 	}
 }

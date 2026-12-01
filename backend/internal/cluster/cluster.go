@@ -217,6 +217,12 @@ func (c *Cluster) OwnerOfAccount(id string) string { return c.ownerOf("acct\x00"
 // OwnsAccount reports whether this replica owns an account.
 func (c *Cluster) OwnsAccount(id string) bool { return c.OwnerOfAccount(id) == c.self }
 
+// IsLeader reports whether this replica is the single cluster leader (the HRW
+// owner of a fixed sentinel key). Membership-driven and self-healing: when the
+// leader leaves, the next-best member becomes leader. A single-node cluster owns
+// everything, so it is always the leader.
+func (c *Cluster) IsLeader() bool { return c.ownerOf("\x00leader") == c.self }
+
 // OwnerOfSession returns the address of the replica that owns a client session.
 func (c *Cluster) OwnerOfSession(key string) string { return c.ownerOf("sess\x00" + key) }
 

@@ -21,6 +21,7 @@ import (
 
 	"github.com/heisnash/acp-proxy/internal/acctdb"
 	"github.com/heisnash/acp-proxy/internal/auth"
+	"github.com/heisnash/acp-proxy/internal/autoscale"
 	"github.com/heisnash/acp-proxy/internal/cluster"
 	"github.com/heisnash/acp-proxy/internal/config"
 	"github.com/heisnash/acp-proxy/internal/idc"
@@ -132,6 +133,15 @@ func main() {
 		go connectRedisCluster(ctx, clus, cfg.Dependency("redis"), log)
 	} else {
 		log.Info("cluster: single-node mode", "self", self)
+	}
+
+	// Account-count autoscaler (optional): the leader keeps spec.replicas at
+	// ceil(enabledAccounts/accountsPerPod), clamped to [min,max]. Needs Redis
+	// (so ownership shards across the replicas it creates) and RBAC to patch the
+	// StatefulSet; without either it stays off and the chart's fixed replica
+	// count is used.
+	if cfg.Autoscale.Enabled {
+		startAutoscaler(ctx, cfg, clus, st, log)
 	}
 
 	// Request log (Postgres via dependencies.db; optional). Disabled entirely when
@@ -264,6 +274,34 @@ func envOr(k, d string) string {
 // first label (the pod name, e.g. acp-proxy-0) is stable across restarts so
 // account ownership does not move when a pod is merely rescheduled. Returns ""
 // (single-node) when the pod identity is not available.
+// startAutoscaler wires the account-count autoscaler. It needs Redis (so the
+// replicas it creates shard ownership instead of every pod owning everything)
+// and an in-cluster Kubernetes API (to patch the StatefulSet); if either is
+// missing it logs why and leaves the replica count as the chart set it.
+func startAutoscaler(ctx context.Context, cfg *config.Config, clus *cluster.Cluster, st *store.Store, log *slog.Logger) {
+	if cfg.Dependency("redis") == "" {
+		log.Warn("autoscale: disabled — needs dependencies.redis (without it every replica owns every account)")
+		return
+	}
+	client, err := autoscale.InCluster(cfg.Autoscale.StatefulSetName)
+	if err != nil {
+		log.Warn("autoscale: disabled — not running in a cluster", "err", err)
+		return
+	}
+	as := autoscale.New(autoscale.Options{
+		Count:            func() int { return len(st.EnabledIDs()) },
+		Leader:           clus.IsLeader,
+		AccountsPerPod:   cfg.Autoscale.AccountsPerPod,
+		MinReplicas:      cfg.Autoscale.MinReplicas,
+		MaxReplicas:      cfg.Autoscale.MaxReplicas,
+		Interval:         cfg.Autoscale.Interval,
+		ScaleUpStable:    cfg.Autoscale.ScaleUpStable,
+		ScaleDownEnabled: cfg.Autoscale.ScaleDownEnabled,
+		ScaleDownStable:  cfg.Autoscale.ScaleDownStable,
+	}, client, log)
+	go as.Run(ctx)
+}
+
 func clusterSelf(cfg *config.Config) string {
 	_, port, err := net.SplitHostPort(cfg.Server.Addr)
 	if err != nil || port == "" {

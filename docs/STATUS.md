@@ -199,7 +199,7 @@ Ordered roughly by impact. Status reflects revision 13.
 | # | Item | Notes |
 |---|---|---|
 | R1 | Kiro seats are manual | New users stay "needs Kiro seat" until an admin adds them in the console. Keep the detection; consider an alert/notification when a new account is waiting. |
-| R2 | Single replica | **Done (rev 15).** Now a StatefulSet with multiple replicas and account sharding — see §10. |
+| R2 | Single replica | **Done (rev 15).** Now a StatefulSet with multiple replicas and account sharding — see §10. Account-count autoscaling added (§10.7, `internal/autoscale`, opt-in). |
 | R3 | MFA disabled | Required for headless approval today. Options: keep MFA on and use the human-approved login panel, or scope MFA per user if Identity Center allows it. |
 | R4 | Live usage resets on restart | The per-account "since restart" counters are in memory; persistent numbers already come from Postgres — consider dropping the in-memory counters from the UI. |
 | R5 | Token estimates | `usage.input_tokens/output_tokens` are estimated from character counts (≈4 chars/token); kiro reports credits, not tokens. Document this for API consumers. |
@@ -288,3 +288,27 @@ coherent on one account (1 `new` + 5 `hit`); Envoy policy `Accepted`; no errors/
 - A pod down longer than the membership TTL (15s) briefly reshards its accounts to a
   peer (a temporary extra login) until it rejoins.
 - Failed warm logins are retried once (non-seat failures only).
+
+### 10.7 Account-count autoscaling (`internal/autoscale`)
+
+Opt-in (`autoscale.enabled`, default off). The **leader** replica (HRW owner of a
+sentinel key, `cluster.IsLeader`) keeps the StatefulSet's `spec.replicas` at
+`clamp(ceil(enabledAccounts / accountsPerPod), minReplicas, maxReplicas)` — defaults
+20 / 2 / 20, i.e. 2 pods up to 40 accounts, +1 pod per 20 after that. It patches
+`spec.replicas` through the in-cluster API as the pod ServiceAccount (raw REST, no
+client-go; `k8s.go`), scoped by a Role to `get`/`patch` on the one StatefulSet.
+
+- **Needs Redis.** Without `dependencies.redis` every pod owns every account, so
+  adding replicas is harmful; `main.go` refuses to start the autoscaler then.
+- **Hysteresis.** Scale-up after `scaleUpStabilization` (60s); the window restarts if
+  the target moves. Scale-down is **off by default** (`scaleDownEnabled`) and, when on,
+  waits `scaleDownStabilization` (30m) — shrinking reshards ~1/N accounts (each moved
+  custom/device-flow account needs a human re-login) and orphans a PVC.
+- **Spread is approximate.** HRW balances ownership but not exactly; with the count at
+  a boundary a pod can hold a few more than `accountsPerPod`. Lower `accountsPerPod`
+  (e.g. 18) for headroom if a strict per-pod cap matters.
+- **Helm upgrades preserve the live count.** When `autoscale.enabled`, the StatefulSet
+  template reads the current `spec.replicas` via `lookup` (falling back to `minReplicas`
+  on first install / dry-run), so an upgrade does not reset what the autoscaler set.
+- Pure replica math + the hysteresis state machine are unit-tested (`autoscale_test.go`)
+  with a fake clock and client; the k8s REST client is not exercised in CI.
